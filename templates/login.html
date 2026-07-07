@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">🔑 Authentification</h4>
+            </div>
+            <div class="card-body">
+                {% if show_face %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>{{ username }}</strong>, veuillez vérifier votre visage.
+                </div>
+                {% endif %}
+
+                <form id="loginForm" method="POST" action="{{ url_for('login') }}" novalidate>
+                    <!-- Champ username toujours présent -->
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Nom d'utilisateur</label>
+                        <input type="text" class="form-control" id="username" name="username"
+                               value="{{ request.form.get('username', '') }}" required autofocus>
+                    </div>
+
+                    {% if not show_face %}
+                    <!-- ÉTAPE 1 : Mot de passe -->
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Mot de passe</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="password" name="password" required>
+                            <button class="btn btn-outline-secondary toggle-password" type="button" data-target="password" tabindex="-1">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <input type="hidden" name="auth_stage" value="login">
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg">Se connecter</button>
+                    </div>
+                    {% else %}
+                    <!-- ÉTAPE 2 : Vérification faciale -->
+                    <div class="mb-3">
+                        <label class="form-label">📷 Vérification faciale</label>
+                        <div class="video-container border rounded p-2 bg-dark">
+                            <video id="video" autoplay playsinline style="width: 100%; max-height: 300px;"></video>
+                            <canvas id="canvas" style="display: none;"></canvas>
+                        </div>
+                        <div class="mt-2">
+                            <button type="button" class="btn btn-primary me-2" id="verifyBtn">
+                                <i class="bi bi-check-circle"></i> Vérifier le visage
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="retryBtn">
+                                <i class="bi bi-arrow-counterclockwise"></i> Réessayer
+                            </button>
+                        </div>
+                        <div id="previewContainer" class="mt-2" style="display: none;">
+                            <img id="previewImage" alt="Aperçu" style="max-width: 200px; max-height: 200px;">
+                            <div id="verificationStatus" class="mt-2"></div>
+                        </div>
+                        <!-- ✅ CHAMPS CACHÉS AVEC TOKEN -->
+                        <input type="hidden" id="face_data" name="face_data">
+                        <input type="hidden" name="auth_stage" value="face_verification">
+                        <input type="hidden" name="username" value="{{ username }}">
+                        <input type="hidden" name="token" value="{{ token }}">
+                    </div>
+                    {% endif %}
+                </form>
+            </div>
+            <div class="card-footer text-center">
+                <small>Pas encore de compte ? <a href="{{ url_for('register') }}">Inscrivez-vous</a></small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if show_face %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const retryBtn = document.getElementById('retryBtn');
+    const previewContainer = document.getElementById('previewContainer');
+    const previewImage = document.getElementById('previewImage');
+    const verificationStatus = document.getElementById('verificationStatus');
+    const faceDataInput = document.getElementById('face_data');
+    const loginForm = document.getElementById('loginForm');
+
+    let stream = null;
+
+    async function startCamera() {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: 'user', width: 640, height: 480 }
+            });
+            video.srcObject = stream;
+        } catch (error) {
+            alert('Erreur d\'accès à la caméra: ' + error.message);
+        }
+    }
+
+    startCamera();
+
+    verifyBtn.addEventListener('click', function() {
+        const context = canvas.getContext('2d');
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 480;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        const photoData = canvas.toDataURL('image/jpeg', 0.9);
+        previewImage.src = photoData;
+        previewContainer.style.display = 'block';
+        faceDataInput.value = photoData;
+
+        verificationStatus.innerHTML = '<div class="spinner-border spinner-border-sm text-primary" role="status"></div> Vérification en cours...';
+
+        setTimeout(() => {
+            loginForm.submit();
+        }, 1000);
+    });
+
+    retryBtn.addEventListener('click', function() {
+        previewContainer.style.display = 'none';
+        faceDataInput.value = '';
+        verificationStatus.innerHTML = '';
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

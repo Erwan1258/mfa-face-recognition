@@ -1,0 +1,106 @@
+/* Styles personnalisés pour l'application MFA */
+
+body {
+    background-color: #f8f9fa;
+    min-height: 100vh;
+}
+
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+.card {
+    border-radius: 15px;
+    border: none;
+    margin-top: 20px;
+}
+
+.card-header {
+    border-radius: 15px 15px 0 0 !important;
+}
+
+.video-container {
+    position: relative;
+    background-color: #000;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.video-container video {
+    display: block;
+}
+
+#previewImage {
+    border-radius: 10px;
+    border: 2px solid #ddd;
+}
+
+.alert {
+    border-radius: 10px;
+}
+
+.btn {
+    border-radius: 8px;
+    padding: 10px 20px;
+}
+
+.btn-lg {
+    padding: 12px 30px;
+}
+
+/* Animation pour les notifications */
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alert {
+    animation: slideDown 0.3s ease-out;
+}
+
+/* Styles pour les badges */
+.badge {
+    font-size: 0.9rem;
+    padding: 6px 12px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .container {
+        padding: 10px;
+    }
+
+    .card-body {
+        padding: 15px;
+    }
+}
+
+/* Styles pour la caméra */
+#video, #previewImage {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+}
+
+.btn-group {
+    gap: 10px;
+}
+
+/* Loader */
+.spinner-border {
+    margin-right: 10px;
+}
+
+/* Status de vérification */
+#verificationStatus {
+    padding: 10px;
+    border-radius: 8px;
+    background-color: #f0f0f0;
+}

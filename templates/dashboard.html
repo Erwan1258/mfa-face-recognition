@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">👤 Tableau de bord</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h5>Profil utilisateur</h5>
+                                <p><strong>Nom d'utilisateur:</strong> {{ user.username }}</p>
+                                <p><strong>Email:</strong> {{ user.email }}</p>
+                                <p><strong>Membre depuis:</strong> {{ user.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
+                                <p><strong>Dernière connexion:</strong>
+                                    {% if user.last_login %}
+                                        {{ user.last_login.strftime('%d/%m/%Y %H:%M') }}
+                                    {% else %}
+                                        Jamais
+                                    {% endif %}
+                                </p>
+                                <p><strong>Statut:</strong>
+                                    {% if user.is_admin %}
+                                        <span class="badge bg-warning">Administrateur</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Utilisateur</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5>Informations de sécurité</h5>
+                                <p><strong>Authentification:</strong>
+                                    <span class="badge bg-success">MFA Activée</span>
+                                </p>
+                                <p><strong>Reconnaissance faciale:</strong>
+                                    {% if user.face_encoding %}
+                                        <span class="badge bg-success">Enregistrée</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Non enregistrée</span>
+                                    {% endif %}
+                                </p>
+                                <hr>
+                                <h6>Actions</h6>
+                                <div class="d-grid gap-2">
+                                    {% if user.is_admin %}
+                                        <a href="{{ url_for('admin_logs') }}" class="btn btn-outline-primary">
+                                            📋 Voir les logs
+                                        </a>
+                                    {% endif %}
+                                    <a href="{{ url_for('logout') }}" class="btn btn-danger">
+                                        🚪 Déconnexion
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
